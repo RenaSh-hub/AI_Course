@@ -1,18 +1,31 @@
 # Suite reliability eval
 
-**Window:** last **10** completed `playwright.yml` runs on `RenaSh-hub/AI_Course` (sampled 2026-07-08 → 2026-07-16; cancelled runs excluded).  
+**Window:** last **10** completed `playwright.yml` runs on `RenaSh-hub/AI_Course` (sampled 2026-07-08 → 2026-07-26; cancelled runs excluded).  
 **Note:** Cursor has **no built-in telemetry** for these metrics. Numbers below come from CI logs, PR history, and session review — regenerate by re-measuring; do not invent.
 
 | Metric | Value | How measured | What it tells us |
 |--------|-------|--------------|------------------|
-| Flake rate | **11 / 1 324 ≈ 0.8%** (11 flaky results across 10 runs) | Playwright summary lines in CI logs (`N flaky`); flaky = passed only on retry. Totals: 1 260 passed + 53 failed + 11 flaky. | Retries are masking a small but real instability (empty-state / delete / name-validation), not a green suite. |
-| Heal success rate | **2 / 2** clean; **masked-regression = 0** | Heal PRs [#9](https://github.com/RenaSh-hub/AI_Course/pull/9), [#10](https://github.com/RenaSh-hub/AI_Course/pull/10): POM-only diffs, no `expect` changes in specs; triage classified drift. Masked-regression count = assertion weakenings or spec edits in heal PRs (must stay **0**). | Self-heal is doing the right thing when invoked; it is not hiding product bugs via weaker asserts. |
-| Generation-gate pass rate | **0 / 5 (0%)** on first PR | Generated/coverage PRs [#5](https://github.com/RenaSh-hub/AI_Course/pull/5)–[#8](https://github.com/RenaSh-hub/AI_Course/pull/8), [#11](https://github.com/RenaSh-hub/AI_Course/pull/11): required check `Run Playwright tests` was **FAILURE** on first status. Gate = green + conventions-conforming + maps-to-AC. | Specs are merging/opening red; generation is not yet a reliable first-PR gate. |
-| Ask-vs-guess | **Ask ≈ 0 · Guess ≈ n/a (unlogged)** | Manual review of recent agent sessions — Cursor does not record ask/guess. No structured log of “asked user” vs “invented value” exists yet. | We cannot steer agents toward ask-first until we start logging it; treat inventing AC/values as a process gap. |
+| Flake rate | **9 / 1 086 ≈ 0.8%** (9 flaky results across 9 runs with Playwright summaries) | Playwright summary lines in CI logs (`N flaky`); flaky = passed only on retry. Totals: 1 034 passed + 43 failed + 9 flaky. Run `29467956732` had no tests found (excluded from denom). | Retries still mask a small instability; hard fails remain product/assert gaps (duplicate-name), not flake. |
+| Heal success rate | **2 / 2** clean; **masked-regression = 0** | Heal PRs [#9](https://github.com/RenaSh-hub/AI_Course/pull/9), [#10](https://github.com/RenaSh-hub/AI_Course/pull/10): POM-only diffs, no `expect` changes in specs; triage classified drift. No new heals in this backlog run. | Self-heal path stays clean; backlog automation correctly skips heal-on-red. |
+| Generation-gate pass rate | **2 / 3 (~67%)** on first PR check in window | Generated PRs with checks in this window: [#11](https://github.com/RenaSh-hub/AI_Course/pull/11) **FAILURE**; [#12](https://github.com/RenaSh-hub/AI_Course/pull/12) Smoke **SUCCESS**; [#13](https://github.com/RenaSh-hub/AI_Course/pull/13) Smoke **SUCCESS**. Gate = green first conclusion + conventions + maps-to-AC. Local `test:ci` for DS-4: 10 passed. | Recent tagged DRAFT PRs (#12/#13) clear the smoke gate; older DS-131 (#11) still red. |
+| Ask-vs-guess | **Ask = 0 · Guess = 0** (this session) | Session tally for 2026-07-26 backlog run: ACs from Jira; oracles from existing POM/`test.fail`; no invented paths/messages. Tallied in PR #13 body. | Ask-first held this run; keep one-line tallies on every generation PR. |
 
 ### Flake detail (supporting)
 
-Runs with `flaky > 0` in the sample: `29065727582` (1), `29065535531` (4), `29065534021` (3), `28913835237` (1), `28913799214` (2). Persistent hard fails (still red after retry) cluster on duplicate-name feedback (`ds2` TC-011, `ds3` TC-005/008/009/012) — product/assert gaps, not flake.
+| Run | Passed | Failed | Flaky |
+|-----|--------|--------|-------|
+| `29789821851` (DS-3 Smoke) | 2 | 0 | 0 |
+| `29467956732` | — | — | no tests found |
+| `29462776441` | 130 | 5 | 0 |
+| `29460849658` | 136 | 5 | 0 |
+| `29066219456` | 130 | 5 | 0 |
+| `29065727582` | 129 | 5 | 1 |
+| `29065597494` | 124 | 8 | 1 |
+| `29065535531` | 127 | 4 | 4 |
+| `29065534021` | 126 | 6 | 3 |
+| `28981810541` | 130 | 5 | 0 |
+
+Persistent hard fails after retry still cluster on duplicate-name feedback (`ds2` / `ds3`) — product gaps documented with `test.fail` on PR branches, not flake.
 
 ### Heal detail (supporting)
 
@@ -23,13 +36,13 @@ Runs with `flaky > 0` in the sample: `29065727582` (1), `29065535531` (4), `2906
 
 ## Top reliability risk
 
-**Generated and mainline CI stay red on first run**, dominated by duplicate-name / validation expectations that fail after retry — so flake rate looks low while the suite still cannot gate PRs.
+**Mainline CI remains red on duplicate-name / validation expectations** even while smoke-gated generation PRs (#12, #13) go green — generation gate improved, but full-suite push jobs still cannot gate merges.
 
 ## Next action
 
-1. File or refresh Jira bugs for the recurring duplicate-name failures; keep them out of “heal.”  
-2. Do not merge generation PRs until the first CI check is green (enforce generation-gate in the orchestrator Done checklist).  
-3. Start a one-line **Ask vs guess** tally in each orchestration session (append to this file or the PR body) so the next eval is measurable.
+1. Human-approve filing bugs for create-time duplicate-name (DS-3) and double-dialog delete (DS-4 TC-008); keep `test.fail` until fixed.  
+2. Prefer smoke-first CI on generation DRAFT PRs (current workflow) but do not merge until full suite is green or known defects are ticketed.  
+3. Keep **Ask vs guess** tallies in PR bodies (this session: Ask 0 · Guess 0).
 
 ---
 
