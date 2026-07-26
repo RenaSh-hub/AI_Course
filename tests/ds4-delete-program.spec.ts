@@ -8,9 +8,9 @@ test.describe("DS-4 — Delete program with confirmation", () => {
     await new ProgramsPage(page).goto();
   });
 
-  test("TC-001 — Delete program with confirmation removes program from list", async ({
-    page,
-  }) => {
+  test("TC-001 — Delete program with confirmation removes program from list", {
+    tag: "@smoke",
+  }, async ({ page }) => {
     const programs = new ProgramsPage(page);
     const name = `Test Program ${Date.now()}`;
     await createProgram(page, name);
@@ -24,7 +24,9 @@ test.describe("DS-4 — Delete program with confirmation", () => {
     await expect(programs.programRow(name)).not.toBeVisible();
   });
 
-  test("TC-002 — Cancel program deletion keeps program in list", async ({ page }) => {
+  test("TC-002 — Cancel program deletion keeps program in list", {
+    tag: "@sanity",
+  }, async ({ page }) => {
     const programs = new ProgramsPage(page);
     const name = `Keep Program ${Date.now()}`;
     trackProgram(await createProgram(page, name));
@@ -35,9 +37,9 @@ test.describe("DS-4 — Delete program with confirmation", () => {
     await expect(programs.programRow(name)).toBeVisible();
   });
 
-  test("TC-003 — List updates immediately after confirmed deletion without refresh", async ({
-    page,
-  }) => {
+  test("TC-003 — List updates immediately after confirmed deletion without refresh", {
+    tag: "@sanity",
+  }, async ({ page }) => {
     const programs = new ProgramsPage(page);
     const name = `Refresh Check ${Date.now()}`;
     await createProgram(page, name);
@@ -47,7 +49,9 @@ test.describe("DS-4 — Delete program with confirmation", () => {
     await expect(programs.programRow(name)).not.toBeVisible();
   });
 
-  test("TC-004 — Dismissed confirmation does not delete program", async ({ page }) => {
+  test("TC-004 — Dismissed confirmation does not delete program", {
+    tag: "@regression",
+  }, async ({ page }) => {
     const programs = new ProgramsPage(page);
     const name = `Dismiss Check ${Date.now()}`;
     trackProgram(await createProgram(page, name));
@@ -58,7 +62,9 @@ test.describe("DS-4 — Delete program with confirmation", () => {
     await expect(programs.programRow(name)).toBeVisible();
   });
 
-  test("TC-005 — Deleting one program leaves other programs in list", async ({ page }) => {
+  test("TC-005 — Deleting one program leaves other programs in list", {
+    tag: "@regression",
+  }, async ({ page }) => {
     const programs = new ProgramsPage(page);
     const alpha = `Alpha Program ${Date.now()}`;
     const beta = `Beta Program ${Date.now()}`;
@@ -71,7 +77,9 @@ test.describe("DS-4 — Delete program with confirmation", () => {
     await expect(programs.programRow(beta)).toBeVisible();
   });
 
-  test("TC-006 — No confirmation dialog without clicking delete", async ({ page }) => {
+  test("TC-006 — No confirmation dialog without clicking delete", {
+    tag: "@regression",
+  }, async ({ page }) => {
     const programs = new ProgramsPage(page);
     const name = `No Accidental Delete ${Date.now()}`;
     trackProgram(await createProgram(page, name));
@@ -84,9 +92,9 @@ test.describe("DS-4 — Delete program with confirmation", () => {
     await expect(programs.deleteButtonFor(name)).toBeVisible();
   });
 
-  test("TC-007 — Confirmation dialog references the program being deleted", async ({
-    page,
-  }) => {
+  test("TC-007 — Confirmation dialog references the program being deleted", {
+    tag: "@regression",
+  }, async ({ page }) => {
     const programs = new ProgramsPage(page);
     const name = `Named Target ${Date.now()}`;
     trackProgram(await createProgram(page, name));
@@ -101,9 +109,9 @@ test.describe("DS-4 — Delete program with confirmation", () => {
     await expect(programs.programRow(name)).toBeVisible();
   });
 
-  test("TC-008 — Double-clicking delete shows only one confirmation dialog", async ({
-    page,
-  }) => {
+  test("TC-008 — Double-clicking delete shows only one confirmation dialog", {
+    tag: "@regression",
+  }, async ({ page }) => {
     test.fail(true, "Known app bug — double-click delete shows two confirmation dialogs.");
 
     const programs = new ProgramsPage(page);
@@ -121,7 +129,9 @@ test.describe("DS-4 — Delete program with confirmation", () => {
     await expect(programs.programRow(name)).toBeVisible();
   });
 
-  test("TC-009 — Program with description can be deleted successfully", async ({ page }) => {
+  test("TC-009 — Program with description can be deleted successfully", {
+    tag: "@regression",
+  }, async ({ page }) => {
     const programs = new ProgramsPage(page);
     const name = `Described Program ${Date.now()}`;
     const description = "Evening cohort track";
@@ -133,7 +143,9 @@ test.describe("DS-4 — Delete program with confirmation", () => {
     await expect(programs.programRow(name)).not.toBeVisible();
   });
 
-  test("TC-010 — Deleting the last program transitions to empty state", async ({ page }) => {
+  test("TC-010 — Deleting the last program transitions to empty state", {
+    tag: "@regression",
+  }, async ({ page }) => {
     test.skip(!(await hasApiCleanupConfig()), "Set DIDAXIS_API_TOKEN and DIDAXIS_URL in .env");
 
     await ensureNoPrograms();
