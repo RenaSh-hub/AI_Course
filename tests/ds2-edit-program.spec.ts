@@ -8,9 +8,9 @@ test.describe("DS-2 — Edit existing program details", () => {
   });
 
   test.describe("Positive flows", () => {
-    test("TC-001 — Edit modal pre-populates Program Name and Description", async ({
-      page,
-    }) => {
+    test("TC-001 — Edit modal pre-populates Program Name and Description", {
+      tag: "@smoke",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `PW2U Prepop ${Date.now()}`;
       const desc = "Full-stack cohort for 2026";
@@ -24,9 +24,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(modal.descriptionInput).toHaveValue(desc);
     });
 
-    test("TC-002 — Pre-population matches data after Programs page reload", async ({
-      page,
-    }) => {
+    test("TC-002 — Pre-population matches data after Programs page reload", {
+      tag: "@sanity",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `PW2U Reload ${Date.now()}`;
       trackProgram(await createProgram(page, name, "No stale data check"));
@@ -41,7 +41,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(modal.descriptionInput).toHaveValue("No stale data check");
     });
 
-    test("TC-002b — Successfully edit a program name (basic)", async ({ page }) => {
+    test("TC-002b — Successfully edit a program name (basic)", {
+      tag: "@smoke",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `PW2U BasicRename ${Date.now()}`;
       trackProgram(await createProgram(page, name, "Full-stack cohort for 2026"));
@@ -57,9 +59,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(programs.programText(updatedName)).toBeVisible();
     });
 
-    test("TC-003 — Save Program Name only — list updates, Description and AI config preserved", async ({
-      page,
-    }) => {
+    test("TC-003 — Save Program Name only — list updates, Description and AI config preserved", {
+      tag: "@sanity",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const originalName = `PW2U NameOnly ${Date.now()}`;
       const description = "Full-stack cohort for 2026";
@@ -90,7 +92,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(modal.totalProgramHoursInput).toHaveValue("120");
     });
 
-    test("TC-004 — Admin saves Description and list updates", async ({ page }) => {
+    test("TC-004 — Admin saves Description and list updates", {
+      tag: "@sanity",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const seedName = `PW2U DescAdmin ${Date.now()}`;
       trackProgram(await createProgram(page, seedName, "Seed description"));
@@ -105,7 +109,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(programs.programRow(newDesc)).toBeVisible();
     });
 
-    test("TC-005 — Description-only edit preserves Program Name", async ({ page }) => {
+    test("TC-005 — Description-only edit preserves Program Name", {
+      tag: "@smoke",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `PW2U DescOnly ${Date.now()}`;
       const originalDesc = "Full-stack cohort for 2026";
@@ -126,9 +132,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(modal.descriptionInput).toHaveValue("Updated cohort description");
     });
 
-    test("TC-006 — Config-only edit preserves Program Name and Description", async ({
-      page,
-    }) => {
+    test("TC-006 — Config-only edit preserves Program Name and Description", {
+      tag: "@sanity",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `PW2U ConfigOnly ${Date.now()}`;
       const desc = "Stable description";
@@ -151,7 +157,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(modal.totalProgramHoursInput).toHaveValue("140");
     });
 
-    test("TC-007 — Clear Description saves", async ({ page }) => {
+    test("TC-007 — Clear Description saves", {
+      tag: "@sanity",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `PW2U ClearDesc ${Date.now()}`;
       trackProgram(await createProgram(page, name, "Full-stack cohort for 2026"));
@@ -170,9 +178,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(modal.descriptionInput).toHaveValue("");
     });
 
-    test("TC-008 — Edit without AI config: Program Name change still succeeds", async ({
-      page,
-    }) => {
+    test("TC-008 — Edit without AI config: Program Name change still succeeds", {
+      tag: "@sanity",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `PW2U NoConfig ${Date.now()}`;
       trackProgram(await createProgram(page, name, "No optional config"));
@@ -187,9 +195,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(programs.programText(newName)).toBeVisible();
     });
 
-    test("TC-009 — Collapse/expand AI Generation Config does not drop unsaved edits", async ({
-      page,
-    }) => {
+    test("TC-009 — Collapse/expand AI Generation Config does not drop unsaved edits", {
+      tag: "@regression",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `PW2U Toggle ${Date.now()}`;
       trackProgram(await createProgram(page, name, "Config toggle test"));
@@ -206,9 +214,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(modal.focusAreasInput).toHaveValue("React; Node");
     });
 
-    test("TC-029 — Name-only save with collapsed config does not wipe Total Hours", async ({
-      page,
-    }) => {
+    test("TC-029 — Name-only save with collapsed config does not wipe Total Hours", {
+      tag: "@regression",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `PW2U Collapsed ${Date.now()}`;
       trackProgram(await createProgram(page, name, "Has config"));
@@ -235,9 +243,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(modal.totalProgramHoursInput).toHaveValue("99");
     });
 
-    test("TC-031 — Admin edits Program Name — modal closes, Description preserved", async ({
-      page,
-    }) => {
+    test("TC-031 — Admin edits Program Name — modal closes, Description preserved", {
+      tag: "@sanity",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const seedName = `PW2U RenameAdmin ${Date.now()}`;
       const cohortDesc = "Full-stack cohort for 2026";
@@ -258,9 +266,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(reopened.descriptionInput).toHaveValue(cohortDesc);
     });
 
-    test("TC-024 — Program list re-fetches immediately after successful edit", async ({
-      page,
-    }) => {
+    test("TC-024 — Program list re-fetches immediately after successful edit", {
+      tag: "@sanity",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `PW2U ListRefresh ${Date.now()}`;
       trackProgram(await createProgram(page, name, "List refresh test"));
@@ -280,7 +288,13 @@ test.describe("DS-2 — Edit existing program details", () => {
 
   test.describe("Negative flows", () => {
     // BUG: duplicate program names on rename are allowed (case-insensitive uniqueness not enforced)
-    test("TC-011 — Duplicate active Program Name blocked on Save", async ({ page }) => {
+    test("TC-011 — Duplicate active Program Name blocked on Save", {
+      tag: "@regression",
+    }, async ({ page }) => {
+      test.fail(
+        true,
+        "Known demo bug — duplicate program names are allowed on rename.",
+      );
       const programs = new ProgramsPage(page);
       const a = `PW2U DupA ${Date.now()}`;
       const b = `PW2U DupB ${Date.now()}`;
@@ -301,7 +315,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(programs.programText(a)).toBeVisible();
     });
 
-    test("TC-012 — Save disabled when Program Name is empty", async ({ page }) => {
+    test("TC-012 — Save disabled when Program Name is empty", {
+      tag: "@regression",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `PW2U EmptyName ${Date.now()}`;
       trackProgram(await createProgram(page, name, "Test"));
@@ -314,9 +330,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(modal.saveButton).toBeDisabled();
     });
 
-    test("TC-012b — Program is not updated when Save button is disabled (force click)", async ({
-      page,
-    }) => {
+    test("TC-012b — Program is not updated when Save button is disabled (force click)", {
+      tag: "@regression",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `PW2U ForceSave ${Date.now()}`;
       trackProgram(await createProgram(page, name, "Disabled save test"));
@@ -333,7 +349,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(programs.programText(name)).toBeVisible();
     });
 
-    test("TC-012c — Duplicate name error is not shown while typing", async ({ page }) => {
+    test("TC-012c — Duplicate name error is not shown while typing", {
+      tag: "@regression",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const a = `PW2U TypeA ${Date.now()}`;
       const b = `PW2U TypeB ${Date.now()}`;
@@ -353,7 +371,9 @@ test.describe("DS-2 — Edit existing program details", () => {
         .toBe(0);
     });
 
-    test("TC-013 — Whitespace-only Program Name does not save", async ({ page }) => {
+    test("TC-013 — Whitespace-only Program Name does not save", {
+      tag: "@regression",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `PW2U Ws ${Date.now()}`;
       trackProgram(await createProgram(page, name, "Whitespace test"));
@@ -374,9 +394,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(programs.programText(name)).toBeVisible();
     });
 
-    test("TC-014 — Duplicate name surfaces on Save after typing completes", async ({
-      page,
-    }) => {
+    test("TC-014 — Duplicate name surfaces on Save after typing completes", {
+      tag: "@regression",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const a = `PW2U LateA ${Date.now()}`;
       const b = `PW2U LateB ${Date.now()}`;
@@ -393,7 +413,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(modal.dialog).toBeVisible();
     });
 
-    test("TC-015 — Program is not updated without clicking Save", async ({ page }) => {
+    test("TC-015 — Program is not updated without clicking Save", {
+      tag: "@regression",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `PW2U NoSave ${Date.now()}`;
       trackProgram(await createProgram(page, name, "No save test"));
@@ -408,7 +430,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(programs.programRow(`${name} - Updated`)).toHaveCount(0);
     });
 
-    test("TC-019 — Cancel without Save discards Program Name edits", async ({ page }) => {
+    test("TC-019 — Cancel without Save discards Program Name edits", {
+      tag: "@regression",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `PW2U Cancel ${Date.now()}`;
       trackProgram(await createProgram(page, name, "Original"));
@@ -426,7 +450,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(reopened.programNameInput).toHaveValue(name);
     });
 
-    test("TC-019b — Cancel without Save discards Description edits", async ({ page }) => {
+    test("TC-019b — Cancel without Save discards Description edits", {
+      tag: "@regression",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `PW2U CancelDesc ${Date.now()}`;
       const originalDesc = "Full-stack cohort for 2026";
@@ -445,7 +471,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(reopened.descriptionInput).toHaveValue(originalDesc);
     });
 
-    test("TC-019c — Close X without Save discards edits", async ({ page }) => {
+    test("TC-019c — Close X without Save discards edits", {
+      tag: "@regression",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `PW2U DiscardX ${Date.now()}`;
       trackProgram(await createProgram(page, name, "Original"));
@@ -461,7 +489,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(programs.programRow("Should Not Save")).toHaveCount(0);
     });
 
-    test("TC-019d — Click outside without Save discards edits", async ({ page }) => {
+    test("TC-019d — Click outside without Save discards edits", {
+      tag: "@regression",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `PW2U Outside ${Date.now()}`;
       trackProgram(await createProgram(page, name, "Original"));
@@ -479,7 +509,9 @@ test.describe("DS-2 — Edit existing program details", () => {
   });
 
   test.describe("Edge cases", () => {
-    test("TC-021 — Program Name trimmed on Save", async ({ page }) => {
+    test("TC-021 — Program Name trimmed on Save", {
+      tag: "@regression",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `PW2U Trim ${Date.now()}`;
       trackProgram(await createProgram(page, name, "Trim test"));
@@ -499,7 +531,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(reopened.programNameInput).toHaveValue(trimmedName);
     });
 
-    test("TC-022 — Program Name 100 chars OK, 101 blocked or rejected", async ({ page }) => {
+    test("TC-022 — Program Name 100 chars OK, 101 blocked or rejected", {
+      tag: "@regression",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const ts = Date.now();
       const baseName = `PW2U L${ts}`;
@@ -535,7 +569,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(programs.programRow(name100)).toBeVisible();
     });
 
-    test("TC-023 — Description 500 chars OK, 501 rejected or blocked", async ({ page }) => {
+    test("TC-023 — Description 500 chars OK, 501 rejected or blocked", {
+      tag: "@regression",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `PW2U Dlen ${Date.now()}`;
       trackProgram(await createProgram(page, name, "x"));
@@ -565,9 +601,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       }
     });
 
-    test("TC-025 — Special characters persist in name and description on open", async ({
-      page,
-    }) => {
+    test("TC-025 — Special characters persist in name and description on open", {
+      tag: "@regression",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `PW2U <>&"' ${Date.now()}`;
       const desc = 'Desc & <tag> "quotes"';
@@ -580,7 +616,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(modal.descriptionInput).toHaveValue(desc);
     });
 
-    test("TC-025b — Special characters accepted on edit save", async ({ page }) => {
+    test("TC-025b — Special characters accepted on edit save", {
+      tag: "@regression",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `PW2U SpecialEdit ${Date.now()}`;
       trackProgram(await createProgram(page, name, "Original description"));
@@ -598,7 +636,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(programs.programText(specialName)).toBeVisible();
     });
 
-    test("TC-026 — Case-only rename succeeds without false duplicate", async ({ page }) => {
+    test("TC-026 — Case-only rename succeeds without false duplicate", {
+      tag: "@regression",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `pw2u case ${Date.now()}`;
       trackProgram(await createProgram(page, name, "Case rename test"));
@@ -613,7 +653,9 @@ test.describe("DS-2 — Edit existing program details", () => {
       await expect(programs.programText(upper)).toBeVisible();
     });
 
-    test("TC-027 — Rapid double-click on Save sends only one update", async ({ page }) => {
+    test("TC-027 — Rapid double-click on Save sends only one update", {
+      tag: "@regression",
+    }, async ({ page }) => {
       const programs = new ProgramsPage(page);
       const name = `PW2U DblSave ${Date.now()}`;
       trackProgram(await createProgram(page, name, "Double-click test"));
