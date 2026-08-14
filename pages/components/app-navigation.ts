@@ -31,6 +31,14 @@ export class AppNavigation {
     await this.page.waitForURL(/\/programs/);
   }
 
+  /**
+   * Navigates to Settings via the sidebar and waits for `/settings`.
+   */
+  async goToSettings() {
+    await this.settingsNav.click();
+    await this.page.waitForURL(/\/settings/);
+  }
+
   async signOut() {
     await this.signOutButton.click();
     await this.page.waitForURL(/\/login/);

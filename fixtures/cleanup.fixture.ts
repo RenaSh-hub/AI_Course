@@ -1,10 +1,16 @@
 import { test as base, expect } from '@playwright/test';
 import { trackProgramId } from '../support/program-tracker';
+import { trackUserId } from '../support/user-tracker';
 
 const PROGRAMS_POST = /\/api\/programs\/?$/;
+const USERS_POST = /\/api\/users\/?$/;
 
 export function trackProgram(uuid: string): void {
   trackProgramId(uuid);
+}
+
+export function trackUser(uuid: string): void {
+  trackUserId(uuid);
 }
 
 export const test = base.extend({
@@ -22,15 +28,20 @@ export const test = base.extend({
         return;
       }
 
-      if (!PROGRAMS_POST.test(pathname)) {
-        return;
-      }
-
       try {
         const body = await response.json();
         const id = body?.data?.id;
-        if (typeof id === 'string' && id.length > 0) {
+        if (typeof id !== 'string' || id.length === 0) {
+          return;
+        }
+
+        if (PROGRAMS_POST.test(pathname)) {
           trackProgram(id);
+          return;
+        }
+
+        if (USERS_POST.test(pathname)) {
+          trackUser(id);
         }
       } catch {
         // Ignore non-JSON responses.
